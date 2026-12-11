@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Build & coverage outputs
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Environment & local databases
+.env
+.env.local
+*.db
+*.db-journal
+*.sqlite
+*.sqlite-journal
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Assessment PDF & submission bundles
+*.pdf
+*.bundle
