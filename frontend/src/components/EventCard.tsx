@@ -17,12 +17,17 @@ const CATEGORY_STYLES: Record<string, string> = {
 };
 
 export function EventCard({ event, onBook, now = new Date() }: EventCardProps) {
-  const [tickets, setTickets] = useState(1);
+  const [ticketInput, setTicketInput] = useState('1');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const hasStarted = new Date(event.dateTime).getTime() <= now.getTime();
   const isSoldOut = event.seatsAvailable <= 0;
   const isDisabled = hasStarted || isSoldOut || isSubmitting;
+
+  const parsedTickets = Number.parseInt(ticketInput, 10);
+  const effectiveTickets = Number.isNaN(parsedTickets)
+    ? 1
+    : Math.min(Math.max(1, parsedTickets), Math.max(1, event.seatsAvailable));
 
   const badgeStyle =
     CATEGORY_STYLES[event.category.toLowerCase()] ??
@@ -32,19 +37,23 @@ export function EventCard({ event, onBook, now = new Date() }: EventCardProps) {
     if (isDisabled) return;
     setIsSubmitting(true);
     try {
-      await onBook(event.id, tickets);
-      setTickets(1);
+      await onBook(event.id, effectiveTickets);
+      setTicketInput('1');
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const clampTickets = (value: number) => {
-    if (Number.isNaN(value) || value < 1) return 1;
-    if (event.seatsAvailable > 0 && value > event.seatsAvailable) {
-      return event.seatsAvailable;
+  const handleTicketChange = (raw: string) => {
+    if (raw === '') {
+      setTicketInput('');
+      return;
     }
-    return Math.floor(value);
+    const parsed = Number.parseInt(raw, 10);
+    if (Number.isNaN(parsed)) return;
+    const clamped =
+      event.seatsAvailable > 0 ? Math.min(Math.max(1, parsed), event.seatsAvailable) : 1;
+    setTicketInput(String(clamped));
   };
 
   return (
@@ -111,9 +120,12 @@ export function EventCard({ event, onBook, now = new Date() }: EventCardProps) {
             type="number"
             min={1}
             max={Math.max(1, event.seatsAvailable)}
-            value={tickets}
+            value={ticketInput}
             disabled={isDisabled}
-            onChange={(e) => setTickets(clampTickets(Number(e.target.value)))}
+            onChange={(e) => handleTicketChange(e.target.value)}
+            onBlur={() => {
+              if (!ticketInput) setTicketInput('1');
+            }}
             className="w-20 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-center text-sm font-medium text-white focus:border-indigo-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
           />
           <button
@@ -129,7 +141,7 @@ export function EventCard({ event, onBook, now = new Date() }: EventCardProps) {
               ? 'Sold Out'
               : isSubmitting
               ? 'Booking...'
-              : `Book (${formatCurrency(event.ticketPrice * tickets)})`}
+              : `Book (${formatCurrency(event.ticketPrice * effectiveTickets)})`}
           </button>
         </div>
       </div>
