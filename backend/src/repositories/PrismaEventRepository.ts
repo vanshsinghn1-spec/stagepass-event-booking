@@ -1,4 +1,4 @@
-import { Event as PrismaEvent, Prisma, PrismaClient } from '@prisma/client';
+import { Prisma, PrismaClient } from '@prisma/client';
 import { Event } from '../domain/entities/Event';
 import {
   CreateEventInput,
@@ -6,6 +6,7 @@ import {
   IEventRepository,
   UpdateEventInput
 } from '../domain/ports/IEventRepository';
+import { mapPrismaEvent } from './mappers';
 
 /** Prisma/SQLite persistence adapter for Event records. */
 export class PrismaEventRepository implements IEventRepository {
@@ -13,12 +14,12 @@ export class PrismaEventRepository implements IEventRepository {
 
   async findById(id: string): Promise<Event | null> {
     const record = await this.prisma.event.findUnique({ where: { id } });
-    return record ? this.toDomain(record) : null;
+    return record ? mapPrismaEvent(record) : null;
   }
 
   async findByEventCode(eventCode: string): Promise<Event | null> {
     const record = await this.prisma.event.findUnique({ where: { eventCode } });
-    return record ? this.toDomain(record) : null;
+    return record ? mapPrismaEvent(record) : null;
   }
 
   async findUpcoming(now: Date): Promise<Event[]> {
@@ -26,7 +27,7 @@ export class PrismaEventRepository implements IEventRepository {
       where: { dateTime: { gt: now } },
       orderBy: { dateTime: 'asc' }
     });
-    return records.map((r) => this.toDomain(r));
+    return records.map(mapPrismaEvent);
   }
 
   async search(filters: EventSearchFilters): Promise<Event[]> {
@@ -58,12 +59,12 @@ export class PrismaEventRepository implements IEventRepository {
       where,
       orderBy: { dateTime: 'asc' }
     });
-    return records.map((r) => this.toDomain(r));
+    return records.map(mapPrismaEvent);
   }
 
   async create(input: CreateEventInput): Promise<Event> {
     const record = await this.prisma.event.create({ data: input });
-    return this.toDomain(record);
+    return mapPrismaEvent(record);
   }
 
   async update(id: string, input: UpdateEventInput): Promise<Event> {
@@ -71,7 +72,7 @@ export class PrismaEventRepository implements IEventRepository {
       where: { id },
       data: input
     });
-    return this.toDomain(record);
+    return mapPrismaEvent(record);
   }
 
   async deleteIfNoConfirmedBookings(
@@ -102,7 +103,7 @@ export class PrismaEventRepository implements IEventRepository {
         where: { id },
         data: { seatsAvailable: { increment: seats } }
       });
-      return this.toDomain(updated);
+      return mapPrismaEvent(updated);
     } catch (error) {
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -112,20 +113,5 @@ export class PrismaEventRepository implements IEventRepository {
       }
       throw error;
     }
-  }
-
-  private toDomain(record: PrismaEvent): Event {
-    return {
-      id: record.id,
-      eventCode: record.eventCode,
-      name: record.name,
-      venue: record.venue,
-      category: record.category,
-      dateTime: record.dateTime,
-      ticketPrice: record.ticketPrice,
-      seatsAvailable: record.seatsAvailable,
-      createdAt: record.createdAt,
-      updatedAt: record.updatedAt
-    };
   }
 }

@@ -1,5 +1,5 @@
-import { Booking as PrismaBooking, Event as PrismaEvent, PrismaClient } from '@prisma/client';
-import { Booking, BookingStatus } from '../domain/entities/Booking';
+import { PrismaClient } from '@prisma/client';
+import { Booking } from '../domain/entities/Booking';
 import { Event } from '../domain/entities/Event';
 import {
   BookTicketsCommand,
@@ -7,6 +7,7 @@ import {
   CancelBookingResult,
   IBookingRepository
 } from '../domain/ports/IBookingRepository';
+import { mapPrismaBooking, mapPrismaEvent } from './mappers';
 
 /**
  * Prisma/SQLite persistence adapter for atomic bookings and cancellations.
@@ -16,7 +17,7 @@ export class PrismaBookingRepository implements IBookingRepository {
 
   async findEventById(eventId: string): Promise<Event | null> {
     const record = await this.prisma.event.findUnique({ where: { id: eventId } });
-    return record ? this.mapEvent(record) : null;
+    return record ? mapPrismaEvent(record) : null;
   }
 
   async bookTickets(
@@ -59,7 +60,7 @@ export class PrismaBookingRepository implements IBookingRepository {
         }
       });
 
-      return { ok: true, booking: this.mapBooking(created) };
+      return { ok: true, booking: mapPrismaBooking(created) };
     });
   }
 
@@ -71,8 +72,8 @@ export class PrismaBookingRepository implements IBookingRepository {
     });
 
     return records.map((r) => ({
-      ...this.mapBooking(r),
-      event: this.mapEvent(r.event)
+      ...mapPrismaBooking(r),
+      event: mapPrismaEvent(r.event)
     }));
   }
 
@@ -85,8 +86,8 @@ export class PrismaBookingRepository implements IBookingRepository {
       return null;
     }
     return {
-      ...this.mapBooking(record),
-      event: this.mapEvent(record.event)
+      ...mapPrismaBooking(record),
+      event: mapPrismaEvent(record.event)
     };
   }
 
@@ -120,34 +121,7 @@ export class PrismaBookingRepository implements IBookingRepository {
         data: { seatsAvailable: { increment: booking.tickets } }
       });
 
-      return { ok: true, booking: this.mapBooking(booking) };
+      return { ok: true, booking: mapPrismaBooking(booking) };
     });
-  }
-
-  private mapBooking(record: PrismaBooking): Booking {
-    return {
-      id: record.id,
-      userId: record.userId,
-      eventId: record.eventId,
-      tickets: record.tickets,
-      totalPrice: record.totalPrice,
-      status: record.status as BookingStatus,
-      bookedAt: record.bookedAt
-    };
-  }
-
-  private mapEvent(record: PrismaEvent): Event {
-    return {
-      id: record.id,
-      eventCode: record.eventCode,
-      name: record.name,
-      venue: record.venue,
-      category: record.category,
-      dateTime: record.dateTime,
-      ticketPrice: record.ticketPrice,
-      seatsAvailable: record.seatsAvailable,
-      createdAt: record.createdAt,
-      updatedAt: record.updatedAt
-    };
   }
 }
