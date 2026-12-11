@@ -1,28 +1,13 @@
-import { execSync } from 'node:child_process';
-import path from 'node:path';
 import { PrismaClient } from '@prisma/client';
 
-const backendRoot = path.resolve(__dirname, '../..');
 const testDbUrl = 'file:./test.db';
 
-let isSchemaMigrated = false;
-
 /**
- * Creates a PrismaClient connected to an isolated file-based SQLite test database
- * and ensures all Prisma migrations are applied.
+ * Creates a PrismaClient connected to the isolated file-based SQLite test database.
+ * Schema migrations are applied once by Vitest globalSetup.
  */
 export function createTestPrismaClient(): PrismaClient {
   process.env.DATABASE_URL = testDbUrl;
-
-  if (!isSchemaMigrated) {
-    execSync('npx prisma migrate deploy', {
-      cwd: backendRoot,
-      env: { ...process.env, DATABASE_URL: testDbUrl },
-      stdio: 'pipe'
-    });
-    isSchemaMigrated = true;
-  }
-
   return new PrismaClient({
     datasources: {
       db: { url: testDbUrl }
