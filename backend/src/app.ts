@@ -5,15 +5,19 @@ import { IClock } from './domain/ports/IClock';
 import { SystemClock } from './utils/SystemClock';
 import { PrismaUserRepository } from './repositories/PrismaUserRepository';
 import { PrismaEventRepository } from './repositories/PrismaEventRepository';
+import { PrismaBookingRepository } from './repositories/PrismaBookingRepository';
 import { BcryptPasswordHasher } from './security/BcryptPasswordHasher';
 import { JwtTokenService } from './security/JwtTokenService';
 import { AuthService } from './services/AuthService';
 import { EventService } from './services/EventService';
+import { BookingService } from './services/BookingService';
 import { AuthController } from './api/controllers/AuthController';
 import { EventController } from './api/controllers/EventController';
+import { BookingController } from './api/controllers/BookingController';
 import { createAuthMiddleware } from './api/middleware/authMiddleware';
 import { createAuthRoutes } from './api/routes/authRoutes';
 import { createEventRoutes } from './api/routes/eventRoutes';
+import { createBookingRoutes } from './api/routes/bookingRoutes';
 import { errorHandler } from './api/middleware/errorHandler';
 
 export interface AppDependencies {
@@ -33,6 +37,7 @@ export function createApp({ prisma, jwtSecret, clock = new SystemClock() }: AppD
 
   const userRepository = new PrismaUserRepository(prisma);
   const eventRepository = new PrismaEventRepository(prisma);
+  const bookingRepository = new PrismaBookingRepository(prisma);
 
   const passwordHasher = new BcryptPasswordHasher();
   const tokenService = new JwtTokenService(jwtSecret);
@@ -40,16 +45,19 @@ export function createApp({ prisma, jwtSecret, clock = new SystemClock() }: AppD
 
   const authService = new AuthService(userRepository, passwordHasher, tokenService);
   const eventService = new EventService(eventRepository, clock);
+  const bookingService = new BookingService(bookingRepository, clock);
 
   const authController = new AuthController(authService);
   const eventController = new EventController(eventService);
+  const bookingController = new BookingController(bookingService);
 
   app.get('/api/health', (_req, res) => {
     res.status(200).json({ status: 'ok' });
   });
 
   app.use('/api/auth', createAuthRoutes(authController));
-  app.use('/api/events', createEventRoutes(eventController, authenticate));
+  app.use('/api/events', createEventRoutes(eventController, bookingController, authenticate));
+  app.use('/api/bookings', createBookingRoutes(bookingController, authenticate));
   app.use(errorHandler);
 
   return app;
