@@ -14,11 +14,19 @@ function ProtectedLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
+    <div className="flex min-h-screen flex-col bg-white text-[#141414]">
       <Navbar />
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      <main className="flex-1">
         <Outlet />
       </main>
+      <footer className="border-t border-[#E8E4E1] bg-[#0B2E26] py-6 text-white">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 text-xs text-[#CBE3DB] sm:px-6">
+          <span className="font-semibold tracking-tight text-white">
+            stagepass.events
+          </span>
+          <span>Secure event ticketing &amp; instant seat reservation</span>
+        </div>
+      </footer>
     </div>
   );
 }

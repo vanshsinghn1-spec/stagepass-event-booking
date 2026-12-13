@@ -20,17 +20,20 @@ export function SearchFilterBar({
     onChange({ ...filters, [field]: value });
   };
 
+  const inputClass =
+    'w-full rounded-md border border-[#D4CED0] bg-white px-3 py-2 text-sm text-[#141414] placeholder-[#A1A1AA] focus:border-[#3B0A1E] focus:outline-none';
+
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
         onSearch();
       }}
-      className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 shadow-lg"
+      className="rounded-xl border border-[#E6DADC] bg-[#F7F5F3] p-5"
     >
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <label htmlFor="filter-name" className="mb-1 block text-xs font-medium text-slate-400">
+          <label htmlFor="filter-name" className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-[#52525B]">
             Event Name
           </label>
           <input
@@ -39,12 +42,12 @@ export function SearchFilterBar({
             placeholder="Search by name..."
             value={filters.name ?? ''}
             onChange={(e) => update('name', e.target.value)}
-            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+            className={inputClass}
           />
         </div>
 
         <div>
-          <label htmlFor="filter-venue" className="mb-1 block text-xs font-medium text-slate-400">
+          <label htmlFor="filter-venue" className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-[#52525B]">
             Venue
           </label>
           <input
@@ -53,19 +56,19 @@ export function SearchFilterBar({
             placeholder="City or venue..."
             value={filters.venue ?? ''}
             onChange={(e) => update('venue', e.target.value)}
-            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+            className={inputClass}
           />
         </div>
 
         <div>
-          <label htmlFor="filter-category" className="mb-1 block text-xs font-medium text-slate-400">
+          <label htmlFor="filter-category" className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-[#52525B]">
             Category
           </label>
           <select
             id="filter-category"
             value={filters.category ?? ''}
             onChange={(e) => update('category', e.target.value)}
-            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+            className={inputClass}
           >
             <option value="">All categories</option>
             {CATEGORIES.map((cat) => (
@@ -78,7 +81,7 @@ export function SearchFilterBar({
 
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label htmlFor="filter-min-price" className="mb-1 block text-xs font-medium text-slate-400">
+            <label htmlFor="filter-min-price" className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-[#52525B]">
               Min Price ($)
             </label>
             <input
@@ -88,11 +91,11 @@ export function SearchFilterBar({
               placeholder="0"
               value={filters.minPrice ?? ''}
               onChange={(e) => update('minPrice', e.target.value)}
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+              className={inputClass}
             />
           </div>
           <div>
-            <label htmlFor="filter-max-price" className="mb-1 block text-xs font-medium text-slate-400">
+            <label htmlFor="filter-max-price" className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-[#52525B]">
               Max Price ($)
             </label>
             <input
@@ -102,13 +105,13 @@ export function SearchFilterBar({
               placeholder="500"
               value={filters.maxPrice ?? ''}
               onChange={(e) => update('maxPrice', e.target.value)}
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+              className={inputClass}
             />
           </div>
         </div>
 
         <div>
-          <label htmlFor="filter-start-date" className="mb-1 block text-xs font-medium text-slate-400">
+          <label htmlFor="filter-start-date" className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-[#52525B]">
             From Date
           </label>
           <input
@@ -116,12 +119,12 @@ export function SearchFilterBar({
             type="date"
             value={filters.startDate ?? ''}
             onChange={(e) => update('startDate', e.target.value)}
-            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+            className={inputClass}
           />
         </div>
 
         <div>
-          <label htmlFor="filter-end-date" className="mb-1 block text-xs font-medium text-slate-400">
+          <label htmlFor="filter-end-date" className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-[#52525B]">
             To Date
           </label>
           <input
@@ -129,24 +132,24 @@ export function SearchFilterBar({
             type="date"
             value={filters.endDate ?? ''}
             onChange={(e) => update('endDate', e.target.value)}
-            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+            className={inputClass}
           />
         </div>
 
         <div className="flex items-end gap-2 sm:col-span-2">
           <button
             type="submit"
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-indigo-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-400"
+            className="inline-flex flex-1 items-center justify-center gap-2 rounded-md bg-[#D1384B] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-[#BC2F41]"
           >
-            <Search className="h-4 w-4" />
-            Search & Filter
+            <Search className="h-3.5 w-3.5" />
+            Search &amp; Filter
           </button>
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950 px-4 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#D4CED0] bg-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#52525B] transition hover:border-[#3B0A1E] hover:text-[#141414]"
           >
-            <X className="h-4 w-4" />
+            <X className="h-3.5 w-3.5" />
             Reset
           </button>
         </div>

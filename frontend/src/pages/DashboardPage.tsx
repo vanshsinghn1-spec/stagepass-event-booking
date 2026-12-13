@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { CalendarX2, CheckCircle2, Sparkles } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { CalendarX2, CheckCircle2 } from 'lucide-react';
 import { eventsApi } from '../api/client';
 import { EventCard } from '../components/EventCard';
 import { SearchFilterBar } from '../components/SearchFilterBar';
@@ -93,73 +94,114 @@ export function DashboardPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <section className="rounded-3xl border border-indigo-500/20 bg-gradient-to-r from-indigo-950/70 via-slate-900 to-violet-950/60 p-6 sm:p-8">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/15 px-3 py-1 text-xs font-semibold text-indigo-300 ring-1 ring-indigo-500/30">
-              <Sparkles className="h-3.5 w-3.5" />
-              Live Box Office
-            </span>
-            <h1 className="mt-2.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-              Upcoming Events
-            </h1>
-            <p className="mt-1 text-sm text-slate-300">
-              Browse concerts, conferences, sports, and theatre shows. Instant confirmation with real-time seat inventory.
+    <div>
+      {/* Burgundy Hero Band matching reference */}
+      <section className="bg-[#3B0A1E] py-12 text-white sm:py-14">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <p className="text-xs font-semibold tracking-wide text-rose-200/80">
+              StagePass.Events
             </p>
+            <h1 className="mt-2 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-[42px]">
+              Secure Tickets For Every Event!
+            </h1>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-rose-100/80">
+              StagePass provides instant ticket reservations for festivals, concerts, conferences, sports, and theatre shows with live seat tracking.
+            </p>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <Link
+                to="/bookings"
+                className="rounded-md bg-[#D1384B] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-[#BC2F41]"
+              >
+                View My Bookings
+              </Link>
+              <span className="rounded-md border border-white/20 px-4 py-2.5 text-xs font-semibold text-rose-100">
+                {events.length} Upcoming Event{events.length === 1 ? '' : 's'}
+              </span>
+            </div>
           </div>
-          <div className="rounded-2xl border border-slate-800 bg-slate-950/60 px-4 py-3 text-right">
-            <p className="text-xs text-slate-400">Showing</p>
-            <p className="text-xl font-bold text-white">{events.length} event(s)</p>
+
+          {/* Crisp layered ticket illustration matching reference */}
+          <div className="hidden justify-end lg:col-span-5 lg:flex" aria-hidden="true">
+            <div className="relative w-72 rounded-xl bg-white p-5 text-[#141414] shadow-2xl">
+              <div className="-mx-5 -mt-5 mb-4 h-5 rounded-t-xl bg-[#0A0A0A]" />
+              <div className="space-y-2.5">
+                <div className="h-2 w-full rounded bg-[#E7E4E2]" />
+                <div className="h-2 w-5/6 rounded bg-[#E7E4E2]" />
+                <div className="h-2 w-4/6 rounded bg-[#E7E4E2]" />
+                <div className="h-2 w-3/4 rounded bg-[#E7E4E2]" />
+              </div>
+              <div className="mt-5 h-20 rounded-lg bg-[#E4F3ED]" />
+              <div className="absolute -bottom-3 -left-8 w-24 rounded-lg bg-[#5AB472] p-3 shadow-lg">
+                <div className="space-y-1.5">
+                  <div className="h-1.5 w-full rounded bg-white/75" />
+                  <div className="h-1.5 w-5/6 rounded bg-white/75" />
+                  <div className="h-1.5 w-4/5 rounded bg-white/75" />
+                  <div className="h-1.5 w-2/3 rounded bg-white/75" />
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <SearchFilterBar
-        filters={filters}
-        onChange={setFilters}
-        onSearch={handleSearch}
-        onReset={handleReset}
-      />
-
-      {banner && (
-        <div
-          role={banner.type === 'error' ? 'alert' : 'status'}
-          className={`flex items-center gap-2.5 rounded-2xl border px-4 py-3 text-sm font-medium ${
-            banner.type === 'success'
-              ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
-              : 'border-rose-500/40 bg-rose-500/10 text-rose-300'
-          }`}
-        >
-          {banner.type === 'success' && <CheckCircle2 className="h-4 w-4 shrink-0" />}
-          <span>{banner.text}</span>
-        </div>
-      )}
-
-      {isLoading ? (
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {[1, 2, 3].map((idx) => (
-            <div
-              key={idx}
-              className="h-64 animate-pulse rounded-2xl border border-slate-800 bg-slate-900/60"
-            />
-          ))}
-        </div>
-      ) : events.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 px-6 py-14 text-center">
-          <CalendarX2 className="h-10 w-10 text-slate-500" />
-          <h2 className="mt-3 text-lg font-semibold text-white">No events match your view</h2>
-          <p className="mt-1 text-sm text-slate-400">
-            Try clearing your search filters or check back soon for new events.
+      {/* Main White Content Canvas */}
+      <section className="mx-auto max-w-6xl space-y-8 px-4 py-10 sm:px-6">
+        <div className="space-y-2 text-center">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-[#8C7A80]">
+            Live Box Office
           </p>
+          <h2 className="text-2xl font-extrabold tracking-tight text-[#141414] sm:text-3xl">
+            Upcoming Events
+          </h2>
         </div>
-      ) : (
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {events.map((event) => (
-            <EventCard key={event.id} event={event} onBook={handleBook} />
-          ))}
-        </div>
-      )}
+
+        <SearchFilterBar
+          filters={filters}
+          onChange={setFilters}
+          onSearch={handleSearch}
+          onReset={handleReset}
+        />
+
+        {banner && (
+          <div
+            role={banner.type === 'error' ? 'alert' : 'status'}
+            className={`flex items-center gap-2.5 rounded-lg border px-4 py-3 text-sm font-semibold ${
+              banner.type === 'success'
+                ? 'border-[#0D6E52]/30 bg-[#E5F3EE] text-[#0D6E52]'
+                : 'border-[#D1384B]/30 bg-[#FCEBEE] text-[#9F1F30]'
+            }`}
+          >
+            {banner.type === 'success' && <CheckCircle2 className="h-4 w-4 shrink-0" />}
+            <span>{banner.text}</span>
+          </div>
+        )}
+
+        {isLoading ? (
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {[1, 2, 3].map((idx) => (
+              <div
+                key={idx}
+                className="h-64 animate-pulse rounded-xl border border-[#E6DADC] bg-[#F7F5F3]"
+              />
+            ))}
+          </div>
+        ) : events.length === 0 ? (
+          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#D4CED0] bg-[#F7F5F3] px-6 py-14 text-center">
+            <CalendarX2 className="h-10 w-10 text-[#8C7A80]" />
+            <h3 className="mt-3 text-lg font-bold text-[#141414]">No events match your view</h3>
+            <p className="mt-1 text-sm text-[#52525B]">
+              Try clearing your search filters or check back soon for new events.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {events.map((event) => (
+              <EventCard key={event.id} event={event} onBook={handleBook} />
+            ))}
+          </div>
+        )}
+      </section>
     </div>
   );
 }
