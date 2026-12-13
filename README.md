@@ -100,7 +100,17 @@ See [TEST_REPORT.md](./TEST_REPORT.md) for the full test execution and coverage 
 
 ## Screenshots
 
-> Add captured screenshots of the running app in `docs/screenshots/` (e.g., `login.png`, `dashboard.png`, `my-bookings.png`, `admin-studio.png`) and link them here before final submission.
+### Sign In & Registration
+![StagePass Login](docs/screenshots/login.png)
+
+### Upcoming Events Dashboard & Search Filters
+![StagePass Upcoming Events Dashboard](docs/screenshots/dashboard.png)
+
+### My Bookings & Ticket Cancellation
+![StagePass My Bookings](docs/screenshots/my-bookings.png)
+
+### Admin Studio
+![StagePass Admin Studio](docs/screenshots/admin-studio.png)
 
 ---
 
